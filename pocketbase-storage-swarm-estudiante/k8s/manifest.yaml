@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pocketbase-lab
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pocketbase
+  namespace: pocketbase-lab
+spec:
+  selector:
+    app: pocketbase
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pocketbase-dashboard
+  namespace: pocketbase-lab
+spec:
+  type: NodePort
+  selector:
+    app: pocketbase
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30090
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pocketbase
+  namespace: pocketbase-lab
+spec:
+  serviceName: pocketbase
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pocketbase
+  template:
+    metadata:
+      labels:
+        app: pocketbase
+    spec:
+      containers:
+        - name: pocketbase
+          image: DOCKERHUB_USER/pocketbase-storage:0.39.8
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: pocketbase-data
+              mountPath: /pb/pb_data
+  volumeClaimTemplates:
+    - metadata:
+        name: pocketbase-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-app
+  namespace: pocketbase-lab
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: storage-app
+  template:
+    metadata:
+      labels:
+        app: storage-app
+    spec:
+      containers:
+        - name: app
+          image: DOCKERHUB_USER/pocketbase-storage-app:1.0
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: POCKETBASE_URL
+              value: "http://pocketbase:8080"
+            - name: POCKETBASE_COLLECTION
+              value: "resources"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-app
+  namespace: pocketbase-lab
+spec:
+  type: NodePort
+  selector:
+    app: storage-app
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30080

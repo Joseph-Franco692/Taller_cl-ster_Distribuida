@@ -1,0 +1,51 @@
+services:
+  pocketbase:
+    image: pocketbase-storage:0.39.8
+    ports:
+      - target: 8080
+        published: 8090
+        protocol: tcp
+        mode: ingress
+    volumes:
+      - pocketbase_data:/pb/pb_data
+    networks:
+      - storage_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 3s
+
+  app:
+    image: pocketbase-storage-app:1.0
+    environment:
+      PORT: "3000"
+      POCKETBASE_URL: "http://pocketbase:8080"
+      POCKETBASE_COLLECTION: "resources"
+      MAX_FILE_SIZE_MB: "10"
+    ports:
+      - target: 3000
+        published: 3000
+        protocol: tcp
+        mode: ingress
+    networks:
+      - storage_network
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: any
+        delay: 3s
+      update_config:
+        parallelism: 1
+        delay: 5s
+        order: start-first
+
+networks:
+  storage_network:
+    driver: overlay
+    attachable: true
+
+volumes:
+  pocketbase_data:
+    external: true
+    name: pocketbase_shared_data

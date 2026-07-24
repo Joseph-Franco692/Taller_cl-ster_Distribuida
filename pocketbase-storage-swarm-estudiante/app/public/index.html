@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repositorio distribuido con PocketBase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Aplicaciones distribuidas</p>
+      <h1>Repositorio de recursos</h1>
+      <p>Imágenes, documentos y objetos JSON almacenados en PocketBase.</p>
+    </div>
+    <div class="cluster-card">
+      <span>Réplica que atendió la solicitud</span>
+      <strong id="instanceName">Consultando...</strong>
+      <button id="instanceButton" class="secondary" type="button">Consultar otra réplica</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel form-panel">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Nuevo registro</p>
+          <h2>Guardar un recurso</h2>
+        </div>
+        <span id="serviceStatus" class="status pending">Verificando servicios</span>
+      </div>
+
+      <form id="resourceForm">
+        <label>
+          Título
+          <input id="title" name="title" type="text" required maxlength="120" placeholder="Ejemplo: Diagrama de arquitectura" />
+        </label>
+
+        <div class="grid-two">
+          <label>
+            Categoría
+            <select id="category" name="category">
+              <option value="image">Imagen</option>
+              <option value="document">Documento</option>
+              <option value="object">Objeto JSON</option>
+              <option value="other">Otro</option>
+            </select>
+          </label>
+          <label>
+            Autor o responsable
+            <input id="uploaded_by" name="uploaded_by" type="text" maxlength="100" placeholder="Nombre del estudiante" />
+          </label>
+        </div>
+
+        <label>
+          Descripción
+          <textarea id="description" name="description" rows="3" placeholder="Explique brevemente el contenido"></textarea>
+        </label>
+
+        <label>
+          Metadatos JSON
+          <textarea id="metadata" name="metadata" rows="5">{
+  "curso": "Aplicaciones Distribuidas",
+  "etiquetas": ["storage", "cluster"]
+}</textarea>
+          <small>Para un objeto sin archivo, seleccione “Objeto JSON” y escriba aquí sus propiedades.</small>
+        </label>
+
+        <label>
+          Archivo opcional
+          <input id="file" name="file" type="file" />
+          <small>Puede cargar imágenes, PDF, TXT, ZIP, DOCX u otros archivos permitidos en la colección.</small>
+        </label>
+
+        <button id="submitButton" class="primary" type="submit">Guardar en PocketBase</button>
+      </form>
+      <div id="message" class="message hidden"></div>
+    </section>
+
+    <section class="panel resources-panel">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Almacenamiento compartido</p>
+          <h2>Recursos registrados</h2>
+        </div>
+        <button id="refreshButton" class="secondary" type="button">Actualizar</button>
+      </div>
+      <div id="resources" class="resource-grid"></div>
+      <div id="emptyState" class="empty hidden">
+        Aún no existen recursos. Registre el primero desde el formulario.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    La aplicación web puede tener varias réplicas; todos los registros permanecen en un único servicio PocketBase con almacenamiento persistente.
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
